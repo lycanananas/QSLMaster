@@ -2,7 +2,7 @@ import os
 from importlib import metadata
 
 APP_NAME = "QSLMaster"
-SOURCE_VERSION = "1.6.1"
+SOURCE_VERSION = "1.6.2"
 
 
 def get_version() -> str:
