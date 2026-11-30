@@ -243,6 +243,12 @@ In the example above:
 - `--pdf-page-option "0|5"` applies to page 2
 - page 3 and later use no offset and no skipped labels unless additional `--pdf-page-option` values are provided
 
+Printing labels:
+- print on A4 at 100% scale (actual size), without "fit to page" or "shrink to printable area". Scaling by about 3% moves the top rows almost 4 mm off the labels
+- the scale field of a print dialog may show 100% even when the page is fitted to the printable area
+- with CUPS, scaling can be turned off for a single job: `lp -o PageSize=A4 -o print-scaling=none labels.pdf`
+- test on plain paper first and hold it against the label sheet. `Draw red guide borders` in the PDF options helps to compare
+
 Help:
 ```bash
 python -m qslmaster_cli.main --help

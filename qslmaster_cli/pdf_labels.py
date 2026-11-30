@@ -39,10 +39,13 @@ SPACING_AFTER_VIA = 2 * mm
 SPACING_NO_VIA = 1 * mm
 TOTAL_SEPARATOR_SPACE = 2 * mm
 SPACING_BETWEEN_FIELDS = 3 * mm
-# Layout used when the label carries an extra "From:" line under "Via:"
-SPACING_AFTER_VIA_WITH_FROM = 3.1 * mm
-SPACING_AFTER_FROM = 3.2 * mm
-SPACING_BETWEEN_FIELDS_WITH_FROM = 2.7 * mm
+# Layout used when the label carries an extra "From:" line under "Via:".
+# The spacings must add up to the default Via-to-Band distance (16 mm), so the
+# text never gets closer to the bottom edge of the label than without "From:".
+DATA_FONT_SIZE_WITH_FROM = 7.5
+SPACING_AFTER_VIA_WITH_FROM = 2.95 * mm
+SPACING_AFTER_FROM = 2.95 * mm
+SPACING_BETWEEN_FIELDS_WITH_FROM = 2.525 * mm
 
 LOGO_IMAGE_PATH = "logo.png"
 LOGO_WIDTH = 15 * mm
@@ -170,29 +173,31 @@ def draw_label(c: canvas.Canvas, qso: Dict, x: float, y: float, width: float, he
     current_y -= SPACING_AFTER_HEADER
 
     field_spacing = SPACING_BETWEEN_FIELDS
+    font_size = DATA_FONT_SIZE
     if via and from_callsign:
-        _draw_field(c, x_start, current_y, "Via", via, DATA_FONT_SIZE, underline=True)
+        font_size = DATA_FONT_SIZE_WITH_FROM
+        _draw_field(c, x_start, current_y, "Via", via, font_size, underline=True)
         current_y -= SPACING_AFTER_VIA_WITH_FROM
-        _draw_field(c, x_start, current_y, "From", from_callsign, DATA_FONT_SIZE, underline=True)
+        _draw_field(c, x_start, current_y, "From", from_callsign, font_size, underline=True)
         current_y -= SPACING_AFTER_FROM
         field_spacing = SPACING_BETWEEN_FIELDS_WITH_FROM
     else:
         if via:
-            _draw_field(c, x_start, current_y, "Via", via, DATA_FONT_SIZE, underline=True)
+            _draw_field(c, x_start, current_y, "Via", via, font_size, underline=True)
         elif from_callsign:
-            _draw_field(c, x_start, current_y, "From", from_callsign, DATA_FONT_SIZE, underline=True)
+            _draw_field(c, x_start, current_y, "From", from_callsign, font_size, underline=True)
         current_y -= SPACING_AFTER_VIA + TOTAL_SEPARATOR_SPACE
 
-    _draw_field(c, x_start, current_y, "Date", date, DATA_FONT_SIZE)
+    _draw_field(c, x_start, current_y, "Date", date, font_size)
     current_y -= field_spacing
-    _draw_field(c, x_start, current_y, "Time", f"{time} UTC", DATA_FONT_SIZE)
+    _draw_field(c, x_start, current_y, "Time", f"{time} UTC", font_size)
     current_y -= field_spacing
-    _draw_field(c, x_start, current_y, "RST", rst_sent, DATA_FONT_SIZE)
+    _draw_field(c, x_start, current_y, "RST", rst_sent, font_size)
     current_y -= field_spacing
-    _draw_field(c, x_start, current_y, "Mode", display_mode, DATA_FONT_SIZE)
+    _draw_field(c, x_start, current_y, "Mode", display_mode, font_size)
     current_y -= field_spacing
     if band:
-        _draw_field(c, x_start, current_y, "Band", band, DATA_FONT_SIZE)
+        _draw_field(c, x_start, current_y, "Band", band, font_size)
     
     logo_x = x + width - LABEL_PADDING - LOGO_WIDTH - LOGO_RIGHT_MARGIN
     logo_y = y - LABEL_PADDING - 1 * mm - LOGO_HEIGHT
@@ -329,6 +334,8 @@ def generate_pdf_labels(
     regular_font_name, _ = get_pdf_font_names()
     
     c = canvas.Canvas(output_path, pagesize=A4, initialFontName=regular_font_name, initialFontSize=HEADER_FONT_SIZE)
+    # Ask PDF viewers to print at 100%, scaling moves the text off the labels
+    c.setViewerPreference('PrintScaling', 'None')
     page_width, page_height = A4
     
     def mm_to_points(mm_val):

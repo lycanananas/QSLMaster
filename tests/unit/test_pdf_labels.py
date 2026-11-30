@@ -57,16 +57,18 @@ def test_label_without_via_puts_from_in_via_row():
     assert with_from['Date:'] == reference['Date:']
 
 
-def test_generated_band_row_stays_inside_label():
+def test_from_line_does_not_move_text_towards_label_bottom():
+    reference = record_label({**BASE_QSO, 'QSL_VIA': 'M0OXO'})
     drawn = record_label({**BASE_QSO, 'QSL_VIA': 'M0OXO', 'STATION_CALLSIGN': 'VP2V/SQ5FOX'})
-    label_bottom = A4[1] - 25.4 * mm
-    assert drawn['Band:'] - label_bottom >= 1 * mm
+    assert drawn['Via:'] == pytest.approx(reference['Via:'])
+    assert drawn['Band:'] == pytest.approx(reference['Band:'])
 
 
 def test_generate_pdf_labels_with_station_callsign(tmp_path):
     output = tmp_path / 'labels.pdf'
     generate_pdf_labels([{**BASE_QSO, 'STATION_CALLSIGN': 'LZ/SQ5FOX'}], str(output), logo_path='missing-logo.png')
     assert output.read_bytes().startswith(b'%PDF')
+    assert b'/PrintScaling /None' in output.read_bytes()
 
 
 def test_home_station_callsign_is_printed_too():

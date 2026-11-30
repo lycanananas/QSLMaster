@@ -4,6 +4,15 @@ All notable changes to QSLMaster are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 This file is the single source for GitHub release notes and the Debian package changelog, see [RELEASING.md](RELEASING.md).
 
+## [1.6.2] - 2026-11-30
+
+### Changed
+- Label PDFs ask the PDF viewer to print without scaling, because "fit to page" printing moves the text off the labels. Not every viewer follows this setting.
+- README describes how to print labels at 100% scale.
+
+### Fixed
+- Labels with both "Via:" and "From:" lines no longer place the text 1.1 mm closer to the bottom edge of the label than in 1.5.4. The details on these labels use a 7.5 pt font.
+
 ## [1.6.1] - 2026-11-15
 
 ### Added
